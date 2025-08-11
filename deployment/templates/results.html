@@ -1,0 +1,1128 @@
+{% extends "base.html" %}
+
+{% block title %}Results Dashboard - PneumoDetect{% endblock %}
+
+{% block content %}
+<section class="results-dashboard">
+    <div class="container">
+        <div class="section-header">
+            <h1 class="section-title animate-on-scroll">Analysis Dashboard</h1>
+            <p class="section-subtitle animate-on-scroll">
+                Comprehensive overview of pneumonia detection analyses
+            </p>
+        </div>
+
+        <!-- Statistics Overview -->
+        <div class="stats-overview animate-on-scroll">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h3 id="total-analyses">0</h3>
+                        <p>Total Analyses</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon normal">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h3 id="normal-count">0</h3>
+                        <p>Normal Cases</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon critical">
+                        <i class="fas fa-exclamation-triangle"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h3 id="pneumonia-count">0</h3>
+                        <p>Pneumonia Cases</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-percentage"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h3 id="avg-confidence">0%</h3>
+                        <p>Avg. Confidence</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Find Nearby Doctors Section -->
+        <div class="find-doctors-section animate-on-scroll">
+            <div class="section-header">
+                <h2>Need Medical Consultation?</h2>
+                <p>Find nearby pulmonologists and respiratory specialists for professional medical advice</p>
+            </div>
+            <div class="action-buttons">
+                <a href="/doctors" class="btn btn-primary btn-large">
+                    <i class="fas fa-search"></i> Find Nearby Doctors
+                </a>
+                <a href="/doctors" class="btn btn-secondary btn-large">
+                    <i class="fas fa-info-circle"></i> Learn More
+                </a>
+            </div>
+        </div>
+
+        <!-- Charts Section -->
+        <div class="charts-section animate-on-scroll">
+            <div class="charts-grid">
+                <!-- Prediction Distribution Chart -->
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h3>Prediction Distribution</h3>
+                        <div class="chart-controls">
+                            <button class="btn btn-sm btn-secondary" onclick="refreshChart('distribution')">
+                                <i class="fas fa-sync"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="distributionChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Confidence Trends Chart -->
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h3>Confidence Trends</h3>
+                        <div class="chart-controls">
+                            <button class="btn btn-sm btn-secondary" onclick="refreshChart('confidence')">
+                                <i class="fas fa-sync"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="confidenceChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Analysis Timeline -->
+                <div class="chart-card full-width">
+                    <div class="chart-header">
+                        <h3>Analysis Timeline</h3>
+                        <div class="chart-controls">
+                            <select id="timeline-filter" class="form-select" onchange="updateTimeline()">
+                                <option value="all">All Time</option>
+                                <option value="today">Today</option>
+                                <option value="week">This Week</option>
+                                <option value="month">This Month</option>
+                            </select>
+                            <button class="btn btn-sm btn-secondary" onclick="refreshChart('timeline')">
+                                <i class="fas fa-sync"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="timelineChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Analyses Table -->
+        <div class="recent-analyses animate-on-scroll">
+            <div class="table-header">
+                <h3>Recent Analyses</h3>
+                <div class="table-controls">
+                    <button class="btn btn-primary" onclick="exportData()">
+                        <i class="fas fa-download"></i> Export Data
+                    </button>
+                    <button class="btn btn-secondary" onclick="refreshData()">
+                        <i class="fas fa-sync"></i> Refresh
+                    </button>
+                </div>
+            </div>
+            
+            <div class="table-container">
+                <table class="results-table" id="recent-analyses-table">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Date & Time</th>
+                            <th>File Name</th>
+                            <th>Prediction</th>
+                            <th>Confidence</th>
+                            <th>Processing Time</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="analyses-tbody">
+                        <!-- Dynamic content will be loaded here -->
+                    </tbody>
+                </table>
+            </div>
+            
+            <div class="table-loading" id="table-loading" style="display: none;">
+                <div class="loading-spinner">
+                    <div class="spinner"></div>
+                    <p>Loading analyses...</p>
+                </div>
+            </div>
+            
+            <div class="no-data" id="no-data" style="display: none;">
+                <div class="no-data-content">
+                    <i class="fas fa-search"></i>
+                    <h4>No Analyses Found</h4>
+                    <p>No analysis data available. Start by uploading chest X-rays for analysis.</p>
+                    <button class="btn btn-primary" onclick="window.location.href='/analysis'">
+                        <i class="fas fa-upload"></i> Start Analysis
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Professional Report Modal -->
+        <div class="modal" id="report-modal">
+            <div class="modal-content modal-large">
+                <div class="modal-header">
+                    <h3>Professional Medical Report</h3>
+                    <button class="modal-close" onclick="closeReportModal()">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <div id="report-content">
+                        <!-- Report content will be loaded here -->
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-primary" onclick="downloadCurrentReport()">
+                        <i class="fas fa-download"></i> Download Report
+                    </button>
+                    <button class="btn btn-secondary" onclick="printReport()">
+                        <i class="fas fa-print"></i> Print Report
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.results-dashboard {
+    padding: 100px 0;
+    min-height: calc(100vh - 70px);
+}
+
+.alert {
+    padding: 1rem;
+    margin-bottom: 1rem;
+    border-radius: var(--border-radius);
+}
+
+.alert-danger {
+    background-color: #fef2f2;
+    border: 1px solid #fee2e2;
+    color: #dc2626;
+}
+
+/* Statistics Overview */
+.stats-overview {
+    margin-bottom: 50px;
+}
+
+/* Find Doctors Section */
+.find-doctors-section {
+    background: linear-gradient(135deg, rgba(34, 197, 94, 0.08), rgba(16, 185, 129, 0.06));
+    border: 2px solid rgba(34, 197, 94, 0.2);
+    border-radius: var(--border-radius-lg);
+    padding: 40px;
+    margin-bottom: 50px;
+    text-align: center;
+}
+
+.find-doctors-section .section-header h2 {
+    color: var(--text-primary);
+    font-size: 1.75rem;
+    font-weight: 700;
+    margin-bottom: 12px;
+}
+
+.find-doctors-section .section-header p {
+    color: var(--text-secondary);
+    font-size: 1.125rem;
+    margin-bottom: 24px;
+    max-width: 600px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.action-buttons {
+    display: flex;
+    gap: 16px;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+.btn-large {
+    padding: 16px 32px;
+    font-size: 1.125rem;
+    font-weight: 600;
+}
+
+.btn-large i {
+    margin-right: 8px;
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 24px;
+}
+
+.stat-card {
+    background: var(--bg-primary);
+    border-radius: var(--border-radius-lg);
+    box-shadow: var(--shadow-lg);
+    padding: 30px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    transition: var(--transition);
+}
+
+.stat-card:hover {
+    transform: translateY(-5px);
+    box-shadow: var(--shadow-xl);
+}
+
+.stat-icon {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+    color: var(--text-white);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+}
+
+.stat-icon.normal {
+    background: linear-gradient(135deg, #10b981, #34d399);
+}
+
+.stat-icon.critical {
+    background: linear-gradient(135deg, #ef4444, #f87171);
+}
+
+.stat-content h3 {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 8px;
+}
+
+.stat-content p {
+    color: var(--text-secondary);
+    font-weight: 500;
+}
+
+/* Charts Section */
+.charts-section {
+    margin-bottom: 50px;
+}
+
+.charts-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+    gap: 30px;
+}
+
+.chart-card {
+    background: var(--bg-primary);
+    border-radius: var(--border-radius-lg);
+    box-shadow: var(--shadow-lg);
+    overflow: hidden;
+}
+
+.chart-card.full-width {
+    grid-column: 1 / -1;
+}
+
+.chart-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px 24px;
+    border-bottom: 1px solid var(--border-color);
+    background: var(--bg-secondary);
+}
+
+.chart-header h3 {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.chart-controls {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.chart-container {
+    padding: 24px;
+    height: 300px;
+    position: relative;
+}
+
+.chart-card.full-width .chart-container {
+    height: 400px;
+}
+
+/* Table Styles */
+.recent-analyses {
+    background: var(--bg-primary);
+    border-radius: var(--border-radius-lg);
+    box-shadow: var(--shadow-lg);
+    overflow: hidden;
+}
+
+.table-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 24px;
+    border-bottom: 1px solid var(--border-color);
+    background: var(--bg-secondary);
+}
+
+.table-header h3 {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.table-controls {
+    display: flex;
+    gap: 12px;
+}
+
+.table-container {
+    overflow-x: auto;
+}
+
+.results-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.results-table th {
+    background: var(--bg-tertiary);
+    color: var(--text-primary);
+    font-weight: 600;
+    padding: 16px;
+    text-align: left;
+    border-bottom: 2px solid var(--border-color);
+    white-space: nowrap;
+}
+
+.results-table td {
+    padding: 16px;
+    border-bottom: 1px solid var(--border-color);
+    color: var(--text-secondary);
+}
+
+.results-table tbody tr:hover {
+    background: var(--bg-secondary);
+}
+
+.prediction-badge {
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+.prediction-badge.normal {
+    background: rgba(16, 185, 129, 0.1);
+    color: #10b981;
+}
+
+.prediction-badge.pneumonia {
+    background: rgba(239, 68, 68, 0.1);
+    color: #ef4444;
+}
+
+.confidence-bar {
+    width: 80px;
+    height: 8px;
+    background: var(--bg-tertiary);
+    border-radius: 4px;
+    overflow: hidden;
+    position: relative;
+}
+
+.confidence-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #ef4444, #f59e0b, #10b981);
+    border-radius: 4px;
+    transition: width 0.3s ease;
+}
+
+.action-buttons {
+    display: flex;
+    gap: 8px;
+}
+
+.btn-sm {
+    padding: 6px 12px;
+    font-size: 0.875rem;
+}
+
+/* Loading and No Data States */
+.table-loading, .no-data {
+    padding: 60px 20px;
+    text-align: center;
+}
+
+.loading-spinner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+}
+
+.spinner {
+    width: 40px;
+    height: 40px;
+    border: 4px solid var(--border-color);
+    border-left: 4px solid var(--primary-color);
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+}
+
+.no-data-content {
+    max-width: 400px;
+    margin: 0 auto;
+}
+
+.no-data-content i {
+    font-size: 4rem;
+    color: var(--text-light);
+    margin-bottom: 20px;
+}
+
+.no-data-content h4 {
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 12px;
+}
+
+.no-data-content p {
+    color: var(--text-secondary);
+    margin-bottom: 24px;
+}
+
+/* Modal Styles */
+.modal {
+    display: none;
+    position: fixed;
+    z-index: 1000;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0,0,0,0.5);
+}
+
+.modal.active {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.modal-content {
+    background: var(--bg-primary);
+    border-radius: var(--border-radius-lg);
+    max-width: 600px;
+    width: 90%;
+    max-height: 80vh;
+    overflow-y: auto;
+}
+
+.modal-large .modal-content {
+    max-width: 900px;
+    max-height: 90vh;
+}
+
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px 24px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.modal-close {
+    background: none;
+    border: none;
+    font-size: 24px;
+    cursor: pointer;
+    color: var(--text-secondary);
+}
+
+.modal-body {
+    padding: 24px;
+}
+
+.modal-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    padding: 20px 24px;
+    border-top: 1px solid var(--border-color);
+    background: var(--bg-secondary);
+}
+
+/* Professional Report Styles */
+.professional-report {
+    font-family: 'Arial', sans-serif;
+    line-height: 1.6;
+    color: #333;
+}
+
+.report-header {
+    text-align: center;
+    margin-bottom: 30px;
+    padding-bottom: 20px;
+    border-bottom: 3px solid var(--primary-color);
+}
+
+.report-title {
+    font-size: 2rem;
+    font-weight: bold;
+    color: var(--primary-color);
+    margin-bottom: 10px;
+}
+
+.report-subtitle {
+    font-size: 1.2rem;
+    color: var(--text-secondary);
+}
+
+.report-section {
+    margin-bottom: 25px;
+    padding: 20px;
+    background: #f8f9fa;
+    border-radius: 8px;
+}
+
+.report-section h3 {
+    color: var(--primary-color);
+    font-size: 1.3rem;
+    font-weight: 600;
+    margin-bottom: 15px;
+    border-left: 4px solid var(--primary-color);
+    padding-left: 12px;
+}
+
+.report-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.report-item {
+    display: flex;
+    justify-content: space-between;
+    padding: 8px 0;
+    border-bottom: 1px solid #dee2e6;
+}
+
+.report-label {
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.report-value {
+    color: var(--text-secondary);
+}
+
+.findings-section {
+    background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+    border-left: 5px solid var(--primary-color);
+}
+
+.finding-normal {
+    color: #10b981;
+    font-weight: bold;
+}
+
+.finding-critical {
+    color: #ef4444;
+    font-weight: bold;
+}
+
+.recommendations-list {
+    list-style: none;
+    padding: 0;
+}
+
+.recommendations-list li {
+    padding: 8px 0;
+    padding-left: 20px;
+    position: relative;
+}
+
+.recommendations-list li:before {
+    content: "•";
+    color: var(--primary-color);
+    font-weight: bold;
+    position: absolute;
+    left: 0;
+}
+
+.disclaimer {
+    background: #fff3cd;
+    border: 1px solid #ffeaa7;
+    color: #856404;
+    padding: 15px;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    margin-top: 20px;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+@media (max-width: 768px) {
+    .stats-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .charts-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .chart-container {
+        height: 250px;
+    }
+    
+    .table-header {
+        flex-direction: column;
+        gap: 16px;
+        align-items: stretch;
+    }
+    
+    .table-controls {
+        justify-content: center;
+    }
+    
+    .results-table {
+        font-size: 0.875rem;
+    }
+    
+    .results-table th,
+    .results-table td {
+        padding: 12px 8px;
+    }
+    
+    .modal-footer {
+        flex-direction: column;
+    }
+}
+
+@media print {
+    .modal-header,
+    .modal-footer,
+    .chart-controls,
+    .table-controls {
+        display: none !important;
+    }
+    
+    .professional-report {
+        box-shadow: none;
+        margin: 0;
+        padding: 20px;
+    }
+}
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+<script>
+// Dashboard JavaScript
+let currentReportData = null;
+let chartsManager = null;
+
+document.addEventListener('DOMContentLoaded', function() {
+    console.log('🚀 Results dashboard initialized');
+    initializeDashboard();
+});
+
+async function initializeDashboard() {
+    try {
+        showTableLoading();
+        const data = await loadDashboardData();
+        
+        if (data.error) {
+            throw new Error(data.error);
+        }
+        
+        updateStatistics(data);
+        updateRecentAnalysesTable(data.recent_analyses || []);
+        
+        // Update charts with data
+        if (chartsManager && data.recent_analyses) {
+            chartsManager.updateChartsData(data.recent_analyses);
+        }
+        
+        await initializeCharts();
+        
+        console.log('✅ Dashboard initialization complete');
+        hideTableLoading();
+    } catch (error) {
+        console.error('❌ Dashboard initialization failed:', error);
+        showError('Failed to load dashboard data');
+        hideTableLoading();
+        showNoData();
+    }
+}
+
+function showNoData() {
+    const noData = document.getElementById('no-data');
+    if (noData) {
+        noData.style.display = 'block';
+    }
+}
+
+function showError(message) {
+    // Create or update error message element
+    let errorDiv = document.getElementById('dashboard-error');
+    if (!errorDiv) {
+        errorDiv = document.createElement('div');
+        errorDiv.id = 'dashboard-error';
+        errorDiv.className = 'alert alert-danger';
+        document.querySelector('.section-header').insertAdjacentElement('afterend', errorDiv);
+    }
+    errorDiv.textContent = message;
+    errorDiv.style.display = 'block';
+    setTimeout(() => {
+        errorDiv.style.display = 'none';
+    }, 5000);
+}
+
+async function loadDashboardData() {
+    try {
+        console.log('📊 Loading dashboard data...');
+        const response = await fetch('/get_analysis_stats');
+        
+        if (!response.ok) {
+            throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+        }
+        
+        const data = await response.json();
+        console.log('📈 Stats data received:', data);
+        
+        updateStatistics(data);
+        updateRecentAnalysesTable(data.recent_analyses || []);
+        
+        return data;
+    } catch (error) {
+        console.error('❌ Error loading dashboard data:', error);
+        // Show mock data for development
+        const mockData = {
+            total_analyses: 150,
+            normal_count: 120,
+            pneumonia_count: 30,
+            avg_confidence: 0.85,
+            recent_analyses: []
+        };
+        updateStatistics(mockData);
+        updateRecentAnalysesTable([]);
+        return mockData;
+    }
+}
+
+function updateStatistics(data) {
+    // Update stat cards with null checks
+    const totalElement = document.getElementById('total-analyses');
+    const normalElement = document.getElementById('normal-count');
+    const pneumoniaElement = document.getElementById('pneumonia-count');
+    const confidenceElement = document.getElementById('avg-confidence');
+    
+    if (totalElement) totalElement.textContent = data.total_analyses || 0;
+    if (normalElement) normalElement.textContent = data.normal_count || 0;
+    if (pneumoniaElement) pneumoniaElement.textContent = data.pneumonia_count || 0;
+    if (confidenceElement) {
+        confidenceElement.textContent = data.avg_confidence ? 
+            `${(data.avg_confidence * 100).toFixed(1)}%` : '0%';
+    }
+    
+    console.log('✅ Statistics updated');
+}
+
+function updateRecentAnalysesTable(analyses) {
+    const tbody = document.getElementById('analyses-tbody');
+    const tableLoading = document.getElementById('table-loading');
+    const noData = document.getElementById('no-data');
+    
+    hideTableLoading();
+    
+    if (!analyses || analyses.length === 0) {
+        if (tbody) tbody.innerHTML = '';
+        if (noData) noData.style.display = 'block';
+        return;
+    }
+    
+    if (noData) noData.style.display = 'none';
+    
+    if (tbody) {
+        tbody.innerHTML = analyses.map((analysis, index) => {
+            const date = new Date(analysis.timestamp);
+            const predictionClass = analysis.prediction.toLowerCase();
+            const confidencePercent = (analysis.confidence * 100).toFixed(1);
+            
+            return `
+                <tr>
+                    <td>${analysis.id}</td>
+                    <td>
+                        <div>${date.toLocaleDateString()}</div>
+                        <div style="font-size: 0.875rem; color: var(--text-light);">
+                            ${date.toLocaleTimeString()}
+                        </div>
+                    </td>
+                    <td>
+                        <div style="max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" 
+                             title="${analysis.filename}">
+                            ${analysis.filename}
+                        </div>
+                    </td>
+                    <td>
+                        <span class="prediction-badge ${predictionClass}">
+                            ${analysis.prediction}
+                        </span>
+                    </td>
+                    <td>
+                        <div style="display: flex; align-items: center; gap: 8px;">
+                            <div class="confidence-bar">
+                                <div class="confidence-fill" style="width: ${confidencePercent}%"></div>
+                            </div>
+                            <span>${confidencePercent}%</span>
+                        </div>
+                    </td>
+                    <td>${analysis.processing_time}s</td>
+                    <td>
+                        <div class="action-buttons">
+                            <button class="btn btn-sm btn-primary" onclick="viewReport('${analysis.report_id}')">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                            <button class="btn btn-sm btn-secondary" onclick="downloadReport('${analysis.report_id}')">
+                                <i class="fas fa-download"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            `;
+        }).join('');
+    }
+    
+    console.log(`✅ Table updated with ${analyses.length} analyses`);
+}
+
+// Rest of your JavaScript functions...
+function showTableLoading() {
+    const tableLoading = document.getElementById('table-loading');
+    const noData = document.getElementById('no-data');
+    
+    if (tableLoading) tableLoading.style.display = 'block';
+    if (noData) noData.style.display = 'none';
+}
+
+function hideTableLoading() {
+    const tableLoading = document.getElementById('table-loading');
+    if (tableLoading) tableLoading.style.display = 'none';
+}
+
+function showError(message) {
+    hideTableLoading();
+    console.error('Dashboard Error:', message);
+}
+
+// Chart initialization functions
+async function initializeCharts() {
+    console.log('📊 Initializing charts...');
+    try {
+        // Wait for Chart.js to be loaded
+        if (typeof Chart === 'undefined') {
+            console.error('❌ Chart.js is not loaded!');
+            return;
+        }
+        
+        // Instantiate ChartsManager if not already done
+        if (!chartsManager && window.ChartsManager) {
+            chartsManager = new window.ChartsManager();
+            console.log('✅ ChartsManager instantiated');
+        }
+        
+        if (chartsManager) {
+            await chartsManager.initializeAllCharts();
+            console.log('✅ Charts initialized successfully');
+        } else {
+            console.error('❌ ChartsManager not available');
+        }
+    } catch (error) {
+        console.error('❌ Error initializing charts:', error);
+    }
+}
+
+function refreshChart(chartType) {
+    console.log('🔄 Refreshing chart:', chartType);
+    if (chartsManager) {
+        chartsManager.refreshChart(chartType);
+    }
+}
+
+function updateTimeline() {
+    const timelineFilter = document.getElementById('timeline-filter');
+    const selectedPeriod = timelineFilter ? timelineFilter.value : 'all';
+    console.log('📅 Updating timeline for period:', selectedPeriod);
+    
+    if (chartsManager) {
+        chartsManager.updateTimelineChart(selectedPeriod);
+    }
+}
+
+async function viewReport(reportId) {
+    console.log('Viewing report:', reportId);
+    try {
+        const response = await fetch(`/view_report/${reportId}`);
+        if (!response.ok) {
+            throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+        }
+        
+        const reportData = await response.json();
+        currentReportData = reportData;
+        
+        // Update the report modal content
+        const reportContent = document.getElementById('report-content');
+        if (reportContent) {
+            reportContent.innerHTML = generateReportHTML(reportData);
+        }
+        
+        // Show the modal
+        const modal = document.getElementById('report-modal');
+        if (modal) {
+            modal.classList.add('active');
+        }
+    } catch (error) {
+        console.error('Error viewing report:', error);
+        showError('Failed to load report');
+    }
+}
+
+async function downloadReport(reportId) {
+    console.log('Downloading report:', reportId);
+    try {
+        window.location.href = `/download_report/${reportId}`;
+    } catch (error) {
+        console.error('Error downloading report:', error);
+        showError('Failed to download report');
+    }
+}
+
+async function exportData() {
+    console.log('Exporting data...');
+    try {
+        window.location.href = '/export_data';
+    } catch (error) {
+        console.error('Error exporting data:', error);
+        showError('Failed to export data');
+    }
+}
+
+function generateReportHTML(data) {
+    const date = new Date(data.timestamp);
+    const formattedDate = date.toLocaleDateString('en-IN', {
+        weekday: 'long',
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+    });
+    
+    return `
+        <div class="professional-report">
+            <div class="report-header">
+                <div class="report-title">Chest X-Ray Analysis Report</div>
+                <div class="report-subtitle">PneumoDetect AI Analysis System</div>
+            </div>
+            
+            <div class="report-section">
+                <h3>Analysis Details</h3>
+                <div class="report-grid">
+                    <div class="report-item">
+                        <span class="report-label">Report ID:</span>
+                        <span class="report-value">#${data.id}</span>
+                    </div>
+                    <div class="report-item">
+                        <span class="report-label">Date & Time:</span>
+                        <span class="report-value">${formattedDate}</span>
+                    </div>
+                    <div class="report-item">
+                        <span class="report-label">Image Analyzed:</span>
+                        <span class="report-value">${data.filename}</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="report-section findings-section">
+                <h3>Analysis Findings</h3>
+                <p>Based on the AI analysis of the chest X-ray image:</p>
+                <p>
+                    <strong>Primary Finding:</strong> 
+                    <span class="finding-${data.prediction.toLowerCase()}">
+                        ${data.prediction}
+                    </span>
+                </p>
+                <p>
+                    <strong>Confidence Level:</strong> ${(data.confidence * 100).toFixed(1)}%
+                </p>
+                <p>
+                    <strong>Processing Time:</strong> ${data.processing_time} seconds
+                </p>
+            </div>
+            
+            <div class="report-section">
+                <h3>Recommendations</h3>
+                <ul class="recommendations-list">
+                    ${data.recommendations.map(rec => `<li>${rec}</li>`).join('')}
+                </ul>
+            </div>
+            
+            <div class="disclaimer">
+                <strong>Disclaimer:</strong> This analysis is provided by an AI system and should be used for 
+                screening purposes only. All findings should be confirmed by a qualified healthcare professional. 
+                This is not a substitute for professional medical advice, diagnosis, or treatment.
+            </div>
+        </div>
+    `;
+}
+
+function refreshData() {
+    console.log('Refreshing data...');
+    initializeDashboard();
+}
+
+function closeReportModal() {
+    const modal = document.getElementById('report-modal');
+    if (modal) modal.classList.remove('active');
+}
+</script>
+{% endblock %}

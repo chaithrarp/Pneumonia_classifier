@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}PneumoDetect - AI-Powered Pneumonia Detection{% endblock %}</title>
+    
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    
+    <!-- CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/animations.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/responsive.css') }}">
+    
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <!-- Particle Background -->
+    <div id="particles-js"></div>
+    
+    <!-- Navigation -->
+    <nav class="navbar" id="navbar">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <img src="{{ url_for('static', filename='images/lung-logo.svg') }}" alt="PneumoDetect" class="logo-img" onerror="this.style.display='none'">
+                <span class="logo-text">PneumoDetect</span>
+            </div>
+            
+            <div class="nav-menu" id="nav-menu">
+                <a href="{{ url_for('index') }}" class="nav-link">
+                    <i class="fas fa-home"></i> Home
+                </a>
+                <a href="{{ url_for('analysis') }}" class="nav-link">
+                    <i class="fas fa-search"></i> Analysis
+                </a>
+                <a href="{{ url_for('results') }}" class="nav-link">
+                    <i class="fas fa-chart-bar"></i> Dashboard
+                </a>
+                <a href="{{ url_for('symptoms') }}" class="nav-link">
+                    <i class="fas fa-stethoscope"></i> Symptoms
+                </a>
+                <a href="{{ url_for('precautions') }}" class="nav-link">
+                    <i class="fas fa-shield-alt"></i> Precautions
+                </a>
+                <a href="{{ url_for('about') }}" class="nav-link">
+                    <i class="fas fa-info-circle"></i>
+                    <span>About</span>
+                </a>
+                <a href="{{ url_for('doctors') }}" class="nav-link">
+                    <i class="fas fa-user-md"></i>
+                    <span>Find Doctors</span>
+                </a>
+            </div>
+            
+            <div class="nav-toggle" id="nav-toggle">
+                <span class="bar"></span>
+                <span class="bar"></span>
+                <span class="bar"></span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3>PneumoDetect</h3>
+                    <p>AI-powered pneumonia detection for early diagnosis and better healthcare outcomes.</p>
+                </div>
+                <div class="footer-section">
+                    <h4>Quick Links</h4>
+                    <ul>
+                        <li><a href="{{ url_for('index') }}">Home</a></li>
+                        <li><a href="{{ url_for('analysis') }}">Analysis</a></li>
+                        <li><a href="{{ url_for('symptoms') }}">Symptoms</a></li>
+                        <li><a href="{{ url_for('about') }}">About</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h4>Contact</h4>
+                    <p><i class="fas fa-envelope"></i> support@pneumodetect.in</p>
+                    <p><i class="fas fa-phone"></i> +91 98765 43210</p>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2025 PneumoDetect. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loading-overlay">
+        <div class="loading-spinner">
+            <div class="spinner"></div>
+            <p>Processing your X-ray...</p>
+        </div>
+    </div>
+
+    <!-- Core Scripts (Load in correct order) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/particles.js/2.0.0/particles.min.js"></script>
+    
+    <!-- Chart.js UMD build for browsers (global Chart) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+    
+    <!-- Robust Chart.js Verification + Fallback Loader -->
+    <script>
+        (function ensureChartJS() {
+            function configureDefaults() {
+                try {
+                    Chart.defaults.font.family = "'Inter', 'Segoe UI', 'Roboto', 'Arial', sans-serif";
+                    Chart.defaults.font.size = 12;
+                    Chart.defaults.color = '#6b7280';
+                    Chart.defaults.responsive = true;
+                    Chart.defaults.maintainAspectRatio = false;
+                } catch (e) {
+                    console.warn('Chart defaults could not be configured yet:', e);
+                }
+            }
+
+            function onReady(callback) {
+                if (document.readyState === 'complete' || document.readyState === 'interactive') {
+                    callback();
+                } else {
+                    document.addEventListener('DOMContentLoaded', callback);
+                }
+            }
+
+            if (typeof Chart !== 'undefined') {
+                window.chartJSLoaded = true;
+                console.log('✅ Chart.js (UMD) loaded:', Chart.version);
+                configureDefaults();
+                return;
+            }
+
+            console.error('❌ Primary Chart.js failed to load. Attempting fallback...');
+            window.chartJSLoaded = false;
+            
+            // Fallback to jsDelivr UMD
+            var fallback = document.createElement('script');
+            fallback.src = 'https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js';
+            fallback.onload = function() {
+                if (typeof Chart !== 'undefined') {
+                    window.chartJSLoaded = true;
+                    console.log('✅ Chart.js fallback loaded:', Chart.version);
+                    configureDefaults();
+                } else {
+                    console.error('❌ Chart.js fallback also failed. Charts will be disabled.');
+                }
+            };
+            fallback.onerror = function() {
+                console.error('❌ Chart.js fallback network error.');
+            };
+            onReady(function() { document.head.appendChild(fallback); });
+        })();
+    </script>
+    
+    <!-- Load other scripts after Chart.js -->
+    <script src="{{ url_for('static', filename='js/particles.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/animations.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

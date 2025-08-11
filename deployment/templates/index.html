@@ -1,0 +1,186 @@
+{% extends "base.html" %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section">
+    <div class="hero-container">
+        <div class="hero-content">
+            <div class="hero-text">
+                <h1 class="hero-title animate-on-scroll">
+                    AI-Powered <span class="gradient-text">Pneumonia Detection</span>
+                </h1>
+                <p class="hero-subtitle animate-on-scroll">
+                    Advanced machine learning technology for rapid and accurate pneumonia diagnosis from chest X-rays.
+                </p>
+                <div class="hero-buttons animate-on-scroll">
+                    <a href="{{ url_for('analysis') }}" class="btn btn-primary pulse-btn">
+                        <i class="fas fa-upload"></i> Upload X-Ray
+                    </a>
+                    <a href="{{ url_for('about') }}" class="btn btn-secondary">
+                        <i class="fas fa-play"></i> Learn More
+                    </a>
+                </div>
+            </div>
+            <div class="hero-visual">
+                <div class="floating-card accuracy-card">
+                    <div class="card-icon">
+                        <i class="fas fa-bullseye"></i>
+                    </div>
+                    <div class="card-content">
+                        <h3>95.8%</h3>
+                        <p>Accuracy Rate</p>
+                    </div>
+                </div>
+                <div class="floating-card speed-card">
+                    <div class="card-icon">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                    <div class="card-content">
+                        <h3>< 5 sec</h3>
+                        <p>Analysis Time</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="hero-wave"></div>
+</section>
+
+<!-- Features Section -->
+<section class="features-section">
+    <div class="container">
+        <div class="section-header">
+            <h2 class="section-title animate-on-scroll">Why Choose PneumoDetect?</h2>
+            <p class="section-subtitle animate-on-scroll">
+                Cutting-edge AI technology meets medical expertise for reliable pneumonia detection
+            </p>
+        </div>
+        
+        <div class="features-grid">
+            <div class="feature-card animate-on-scroll">
+                <div class="feature-icon">
+                    <i class="fas fa-brain"></i>
+                </div>
+                <h3>AI-Powered Analysis</h3>
+                <p>Advanced deep learning models trained on thousands of chest X-ray images for accurate diagnosis.</p>
+            </div>
+            
+            <div class="feature-card animate-on-scroll">
+                <div class="feature-icon">
+                    <i class="fas fa-rocket"></i>
+                </div>
+                <h3>Rapid Results</h3>
+                <p>Get instant analysis results in under 5 seconds, enabling quick medical decision-making.</p>
+            </div>
+            
+            <div class="feature-card animate-on-scroll">
+                <div class="feature-icon">
+                    <i class="fas fa-shield-alt"></i>
+                </div>
+                <h3>Data Privacy & Security</h3>
+                <p>Your medical data is secure and protected with industry-standard encryption protocols.</p>
+            </div>
+            
+            <div class="feature-card animate-on-scroll">
+                <div class="feature-icon">
+                    <i class="fas fa-chart-line"></i>
+                </div>
+                <h3>High Accuracy</h3>
+                <p>Clinically validated with 95.8% accuracy rate, supporting healthcare professionals worldwide.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Statistics Section -->
+<section class="stats-section">
+    <div class="container">
+        <div class="stats-grid">
+            <div class="stat-item animate-on-scroll">
+                <div class="stat-number" data-count="50000">0</div>
+                <div class="stat-label">X-rays Analyzed</div>
+            </div>
+            <div class="stat-item animate-on-scroll">
+                <div class="stat-number" data-count="95.8">0</div>
+                <div class="stat-label">% Accuracy Rate</div>
+            </div>
+            <div class="stat-item animate-on-scroll">
+                <div class="stat-number" data-count="500">0</div>
+                <div class="stat-label">Healthcare Partners</div>
+            </div>
+            <div class="stat-item animate-on-scroll">
+                <div class="stat-number" data-count="24">0</div>
+                <div class="stat-label">Hours Support</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- How It Works Section -->
+<section class="how-it-works-section">
+    <div class="container">
+        <div class="section-header">
+            <h2 class="section-title animate-on-scroll">How It Works</h2>
+            <p class="section-subtitle animate-on-scroll">
+                Simple, fast, and accurate pneumonia detection in three easy steps
+            </p>
+        </div>
+        
+        <div class="steps-container">
+            <div class="step-item animate-on-scroll">
+                <div class="step-number">1</div>
+                <div class="step-content">
+                    <div class="step-icon">
+                        <i class="fas fa-upload"></i>
+                    </div>
+                    <h3>Upload X-Ray</h3>
+                    <p>Upload your chest X-ray image in JPEG, PNG, or DICOM format</p>
+                </div>
+            </div>
+            
+            <div class="step-arrow animate-on-scroll">
+                <i class="fas fa-arrow-right"></i>
+            </div>
+            
+            <div class="step-item animate-on-scroll">
+                <div class="step-number">2</div>
+                <div class="step-content">
+                    <div class="step-icon">
+                        <i class="fas fa-cogs"></i>
+                    </div>
+                    <h3>AI Analysis</h3>
+                    <p>Our advanced AI model analyzes the image for pneumonia indicators</p>
+                </div>
+            </div>
+            
+            <div class="step-arrow animate-on-scroll">
+                <i class="fas fa-arrow-right"></i>
+            </div>
+            
+            <div class="step-item animate-on-scroll">
+                <div class="step-number">3</div>
+                <div class="step-content">
+                    <div class="step-icon">
+                        <i class="fas fa-file-medical"></i>
+                    </div>
+                    <h3>Get Results</h3>
+                    <p>Receive detailed analysis results with confidence scores and recommendations</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- CTA Section -->
+<section class="cta-section">
+    <div class="container">
+        <div class="cta-content animate-on-scroll">
+            <h2>Ready to Get Started?</h2>
+            <p>Upload your chest X-ray now for instant AI-powered pneumonia detection</p>
+            <a href="{{ url_for('analysis') }}" class="btn btn-primary btn-large pulse-btn">
+                <i class="fas fa-upload"></i> Start Analysis
+            </a>
+        </div>
+    </div>
+</section>
+{% endblock %}

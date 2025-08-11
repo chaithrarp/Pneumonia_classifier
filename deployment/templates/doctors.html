@@ -1,0 +1,777 @@
+{% extends "base.html" %}
+
+{% block title %}Find Nearby Doctors - PneumoDetect{% endblock %}
+
+{% block content %}
+<section class="doctors-hero">
+    <div class="container">
+        <h1 class="hero-title">Find Nearby Pulmonologists</h1>
+        <p class="hero-subtitle">
+            Locate pulmonologists, respiratory specialists, and medical facilities near you for professional consultation
+        </p>
+    </div>
+</section>
+
+<section class="doctors-main">
+    <div class="container">
+        <!-- Search Controls -->
+        <div class="search-controls">
+            <div class="control-group">
+                <button id="use-current-location" class="btn btn-primary btn-large">
+                    <i class="fas fa-location-arrow"></i> Use My Current Location
+                </button>
+                <button id="test-search-btn" class="btn btn-secondary btn-large">
+                    <i class="fas fa-bug"></i> Test with Sample Location
+                </button>
+            </div>
+            
+            <div class="search-info">
+                <p><i class="fas fa-info-circle"></i> We'll search within a 25km radius of your location</p>
+            </div>
+        </div>
+
+        <!-- Status Messages -->
+        <div id="location-status" class="status-message"></div>
+        
+        <!-- Map Section -->
+        <div class="map-section">
+            <div class="section-header">
+                <h2>Interactive Map</h2>
+                <p>Click on markers to see facility details and distance from your location</p>
+            </div>
+            <div class="map-container">
+                <div id="doctors-map"></div>
+            </div>
+        </div>
+
+        <!-- Results Section -->
+        <div class="results-section">
+            <div class="section-header">
+                <h2>Nearby Medical Facilities</h2>
+                <p>Found facilities sorted by distance from your location</p>
+            </div>
+            <div id="doctors-list" class="doctors-list">
+                <div class="empty-state">
+                    <i class="fas fa-search"></i>
+                    <h3>Ready to Search</h3>
+                    <p>Click "Use My Current Location" to find nearby pulmonologists and medical facilities</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Additional Information -->
+        <div class="info-section">
+            <div class="info-grid">
+                <div class="info-card">
+                    <div class="info-icon">
+                        <i class="fas fa-shield-alt"></i>
+                    </div>
+                    <h3>Privacy First</h3>
+                    <p>Your location is only used for this search and is not stored or shared</p>
+                </div>
+                <div class="info-card">
+                    <div class="info-icon">
+                        <i class="fas fa-map-marked-alt"></i>
+                    </div>
+                    <h3>Real-time Data</h3>
+                    <p>Results are fetched from OpenStreetMap and updated in real-time</p>
+                </div>
+                <div class="info-card">
+                    <div class="info-icon">
+                        <i class="fas fa-phone"></i>
+                    </div>
+                    <h3>Contact Directly</h3>
+                    <p>Use the information provided to contact medical facilities directly</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_css %}
+<!-- Leaflet CSS -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<style>
+/***** Layout *****/
+.doctors-hero {
+    padding: 96px 0 56px;
+    background: linear-gradient(135deg, rgba(34, 197, 94, 0.15), rgba(16, 185, 129, 0.12));
+    text-align: center;
+}
+
+.doctors-main {
+    padding: 64px 0 96px;
+    background: var(--bg-primary);
+}
+
+/***** Typography *****/
+.hero-title {
+    font-size: 3rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 16px;
+}
+
+.hero-subtitle {
+    font-size: 1.25rem;
+    color: var(--text-secondary);
+    max-width: 800px;
+    margin: 0 auto;
+    line-height: 1.6;
+}
+
+.section-header {
+    text-align: center;
+    margin-bottom: 32px;
+}
+
+.section-header h2 {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 12px;
+}
+
+.section-header p {
+    color: var(--text-secondary);
+    font-size: 1.125rem;
+}
+
+/***** Container *****/
+.container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 20px;
+}
+
+/***** Search Controls *****/
+.search-controls {
+    background: var(--bg-secondary);
+    border-radius: 16px;
+    padding: 40px;
+    margin-bottom: 48px;
+    text-align: center;
+    border: 2px solid rgba(34, 197, 94, 0.2);
+}
+
+.control-group {
+    display: flex;
+    gap: 20px;
+    justify-content: center;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+}
+
+.btn-large {
+    padding: 18px 36px;
+    font-size: 1.125rem;
+    font-weight: 600;
+    border-radius: 12px;
+}
+
+.search-info {
+    color: var(--text-secondary);
+    font-size: 0.95rem;
+}
+
+.search-info i {
+    color: var(--primary-color);
+    margin-right: 8px;
+}
+
+/***** Status Messages *****/
+.status-message {
+    text-align: center;
+    margin-bottom: 32px;
+    padding: 16px;
+    border-radius: 12px;
+    font-weight: 500;
+    font-size: 1.1rem;
+}
+
+.status-message.success {
+    background: rgba(16, 185, 129, 0.1);
+    color: var(--secondary-color);
+    border: 2px solid rgba(16, 185, 129, 0.2);
+}
+
+.status-message.error {
+    background: rgba(239, 68, 68, 0.1);
+    color: #dc2626;
+    border: 2px solid rgba(239, 68, 68, 0.2);
+}
+
+.status-message.info {
+    background: rgba(59, 130, 246, 0.1);
+    color: var(--primary-color);
+    border: 2px solid rgba(59, 130, 246, 0.2);
+}
+
+/***** Map Section *****/
+.map-section {
+    margin-bottom: 48px;
+}
+
+.map-container {
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+    border: 2px solid rgba(34, 197, 94, 0.1);
+}
+
+#doctors-map {
+    height: 500px;
+    width: 100%;
+    background: #f8fafc;
+}
+
+/***** Results Section *****/
+.results-section {
+    margin-bottom: 48px;
+}
+
+.empty-state {
+    text-align: center;
+    padding: 80px 20px;
+    color: var(--text-secondary);
+}
+
+.empty-state i {
+    font-size: 4rem;
+    color: var(--border-color);
+    margin-bottom: 24px;
+}
+
+.empty-state h3 {
+    font-size: 1.5rem;
+    color: var(--text-primary);
+    margin-bottom: 16px;
+}
+
+.empty-state p {
+    font-size: 1.125rem;
+    max-width: 500px;
+    margin: 0 auto;
+}
+
+.doctors-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+    gap: 24px;
+}
+
+.doctor-card {
+    background: white;
+    padding: 24px;
+    border-radius: 12px;
+    border-left: 4px solid var(--secondary-color);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+    transition: all 0.3s ease;
+    cursor: pointer;
+}
+
+.doctor-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+}
+
+.doctor-card h4 {
+    color: var(--text-primary);
+    margin-bottom: 12px;
+    font-size: 1.25rem;
+    font-weight: 600;
+}
+
+.doctor-card p {
+    color: var(--text-secondary);
+    margin-bottom: 8px;
+    font-size: 0.95rem;
+    line-height: 1.5;
+}
+
+.doctor-card .distance {
+    color: var(--primary-color);
+    font-weight: 600;
+    font-size: 1rem;
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border-color);
+}
+
+/***** Info Section *****/
+.info-section {
+    background: var(--bg-secondary);
+    border-radius: 16px;
+    padding: 48px;
+    border: 2px solid rgba(34, 197, 94, 0.1);
+}
+
+.info-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 32px;
+}
+
+.info-card {
+    text-align: center;
+    padding: 24px;
+}
+
+.info-icon {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2rem;
+    margin: 0 auto 20px;
+}
+
+.info-card h3 {
+    color: var(--text-primary);
+    font-size: 1.25rem;
+    font-weight: 600;
+    margin-bottom: 12px;
+}
+
+.info-card p {
+    color: var(--text-secondary);
+    line-height: 1.6;
+}
+
+/***** Responsive Design *****/
+@media (max-width: 768px) {
+    .hero-title { font-size: 2.25rem; }
+    .hero-subtitle { font-size: 1.125rem; }
+    
+    .control-group {
+        flex-direction: column;
+        align-items: center;
+    }
+    
+    .btn-large {
+        width: 100%;
+        max-width: 350px;
+    }
+    
+    #doctors-map {
+        height: 350px;
+    }
+    
+    .doctors-list {
+        grid-template-columns: 1fr;
+    }
+    
+    .info-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .search-controls {
+        padding: 24px;
+    }
+    
+    .info-section {
+        padding: 32px 24px;
+    }
+}
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<!-- Leaflet JS -->
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+// Pulmonologist Finder using Leaflet.js and Nominatim API
+class DoctorFinder {
+    constructor() {
+        this.map = null;
+        this.markers = [];
+        this.userLocation = null;
+        this.searchRadius = 25000; // 25km radius
+        
+        this.initializeEventListeners();
+        this.showStatus('Ready to search for nearby medical facilities', 'info');
+    }
+
+    initializeEventListeners() {
+        document.getElementById('use-current-location').addEventListener('click', () => {
+            this.getCurrentLocation();
+        });
+
+        document.getElementById('test-search-btn').addEventListener('click', () => {
+            this.testSearch();
+        });
+    }
+
+    async getCurrentLocation() {
+        this.showStatus('Getting your location...', 'info');
+        
+        if (!navigator.geolocation) {
+            this.showStatus('Geolocation is not supported by your browser.', 'error');
+            return;
+        }
+
+        try {
+            const position = await new Promise((resolve, reject) => {
+                navigator.geolocation.getCurrentPosition(resolve, reject, {
+                    enableHighAccuracy: true,
+                    timeout: 10000,
+                    maximumAge: 60000
+                });
+            });
+
+            this.userLocation = {
+                lat: position.coords.latitude,
+                lng: position.coords.longitude
+            };
+
+            this.showStatus('Location obtained successfully! Searching for nearby facilities...', 'success');
+            this.initializeMap();
+            this.findDoctors();
+            
+        } catch (error) {
+            console.error('Geolocation error:', error);
+            if (error.code === 1) {
+                this.showStatus('Location access denied. Please enable location services in your browser.', 'error');
+            } else if (error.code === 2) {
+                this.showStatus('Location unavailable. Please try again.', 'error');
+            } else if (error.code === 3) {
+                this.showStatus('Location request timed out. Please try again.', 'error');
+            } else {
+                this.showStatus('Unable to get location. Please try again.', 'error');
+            }
+        }
+    }
+
+    initializeMap() {
+        if (this.map) {
+            this.map.remove();
+        }
+
+        this.map = L.map('doctors-map').setView([this.userLocation.lat, this.userLocation.lng], 13);
+        
+        // Add OpenStreetMap tiles
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '© OpenStreetMap contributors',
+            maxZoom: 18
+        }).addTo(this.map);
+
+        // Add user location marker
+        const userIcon = L.divIcon({
+            className: 'user-location-marker',
+            html: '<div style="background: #3b82f6; width: 24px; height: 24px; border-radius: 50%; border: 4px solid white; box-shadow: 0 4px 8px rgba(0,0,0,0.3);"></div>',
+            iconSize: [24, 24],
+            iconAnchor: [12, 12]
+        });
+
+        L.marker([this.userLocation.lat, this.userLocation.lng], { icon: userIcon })
+            .addTo(this.map)
+            .bindPopup('<b>Your Location</b><br>Starting point for search')
+            .openPopup();
+    }
+
+    async findDoctors() {
+        if (!this.userLocation) {
+            this.showStatus('Please get your location first.', 'error');
+            return;
+        }
+
+        this.showStatus('Searching for nearby medical facilities...', 'info');
+        this.clearMarkers();
+
+        try {
+            const doctors = await this.searchNearbyPlaces();
+            this.displayDoctors(doctors);
+            this.showStatus(`Found ${doctors.length} nearby medical facilities`, 'success');
+        } catch (error) {
+            console.error('Search error:', error);
+            this.showStatus('Error searching for facilities. Please try again.', 'error');
+        }
+    }
+
+    async searchNearbyPlaces() {
+        const searchTerms = [
+            'hospital',
+            'medical center', 
+            'clinic',
+            'doctor',
+            'pulmonology',
+            'respiratory'
+        ];
+        const allResults = [];
+
+        for (const term of searchTerms) {
+            try {
+                const results = await this.searchNominatim(term);
+                if (results && results.length > 0) {
+                    allResults.push(...results);
+                }
+            } catch (error) {
+                console.warn(`Search failed for term: ${term}`, error);
+            }
+        }
+
+        console.log('Total results found:', allResults.length);
+
+        // If no results with bounded search, try broader search
+        if (allResults.length === 0) {
+            console.log('No results with bounded search, trying broader search...');
+            for (const term of searchTerms) {
+                try {
+                    const results = await this.searchNominatimFallback(term);
+                    if (results && results.length > 0) {
+                        allResults.push(...results);
+                    }
+                } catch (error) {
+                    console.warn(`Fallback search failed for term: ${term}`, error);
+                }
+            }
+            console.log('Total results after fallback search:', allResults.length);
+        }
+
+        // Remove duplicates and filter by distance
+        const uniqueResults = this.removeDuplicates(allResults);
+        console.log('Unique results after deduplication:', uniqueResults.length);
+        
+        const nearbyResults = uniqueResults.filter(place => {
+            const distance = this.calculateDistance(this.userLocation, { lat: place.lat, lng: place.lon });
+            return distance <= this.searchRadius;
+        });
+
+        console.log('Results within search radius:', nearbyResults.length);
+
+        // Sort by distance
+        return nearbyResults.sort((a, b) => {
+            const distA = this.calculateDistance(this.userLocation, { lat: a.lat, lng: a.lon });
+            const distB = this.calculateDistance(this.userLocation, { lat: b.lat, lng: b.lon });
+            return distA - distB;
+        });
+    }
+
+    async searchNominatim(searchTerm) {
+        const query = encodeURIComponent(`${searchTerm}`);
+        const url = `https://nominatim.openstreetmap.org/search?q=${query}&format=json&limit=15&addressdetails=1&extratags=1&countrycodes=in&viewbox=${this.userLocation.lng-0.1},${this.userLocation.lat+0.1},${this.userLocation.lng+0.1},${this.userLocation.lat-0.1}&bounded=1`;
+        
+        console.log(`Searching for: ${searchTerm} (bounded)`);
+        
+        try {
+            const response = await fetch(url);
+            if (!response.ok) {
+                throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+            }
+            
+            const data = await response.json();
+            console.log(`Found ${data.length} results for "${searchTerm}" (bounded)`);
+            return data;
+        } catch (error) {
+            console.error(`Error searching for "${searchTerm}" (bounded):`, error);
+            return [];
+        }
+    }
+
+    async searchNominatimFallback(searchTerm) {
+        const query = encodeURIComponent(`${searchTerm}`);
+        const url = `https://nominatim.openstreetmap.org/search?q=${query}&format=json&limit=20&addressdetails=1&extratags=1&countrycodes=in`;
+        
+        console.log(`Fallback search for: ${searchTerm}`);
+        
+        try {
+            const response = await fetch(url);
+            if (!response.ok) {
+                throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+            }
+            
+            const data = await response.json();
+            console.log(`Found ${data.length} results for "${searchTerm}" (fallback)`);
+            return data;
+        } catch (error) {
+            console.error(`Error in fallback search for "${searchTerm}":`, error);
+            return [];
+        }
+    }
+
+    removeDuplicates(places) {
+        const seen = new Set();
+        return places.filter(place => {
+            const key = `${place.lat}-${place.lon}`;
+            if (seen.has(key)) {
+                return false;
+            }
+            seen.add(key);
+            return true;
+        });
+    }
+
+    calculateDistance(point1, point2) {
+        const R = 6371e3; // Earth's radius in meters
+        const φ1 = point1.lat * Math.PI / 180;
+        const φ2 = point2.lat * Math.PI / 180;
+        const Δφ = (point2.lat - point1.lat) * Math.PI / 180;
+        const Δλ = (point2.lng - point1.lng) * Math.PI / 180;
+
+        const a = Math.sin(Δφ/2) * Math.sin(Δφ/2) +
+                  Math.cos(φ1) * Math.cos(φ2) *
+                  Math.sin(Δλ/2) * Math.sin(Δλ/2);
+        const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+
+        return R * c; // Distance in meters
+    }
+
+    displayDoctors(doctors) {
+        const doctorsList = document.getElementById('doctors-list');
+        doctorsList.innerHTML = '';
+
+        if (doctors.length === 0) {
+            doctorsList.innerHTML = `
+                <div class="empty-state">
+                    <i class="fas fa-search"></i>
+                    <h3>No Results Found</h3>
+                    <p>No nearby medical facilities found within 25km. Try expanding your search area or check your location.</p>
+                </div>
+            `;
+            return;
+        }
+
+        doctors.forEach((doctor, index) => {
+            try {
+                const distance = this.calculateDistance(this.userLocation, { lat: doctor.lat, lng: doctor.lon });
+                const distanceKm = (distance / 1000).toFixed(1);
+
+                // Safely extract name and address
+                let name = 'Medical Facility';
+                let address = 'Address not available';
+                
+                if (doctor.display_name) {
+                    const parts = doctor.display_name.split(',');
+                    if (parts.length > 0) {
+                        name = parts[0].trim();
+                    }
+                    if (parts.length > 1) {
+                        address = parts.slice(1, 4).join(', ').trim();
+                    }
+                } else if (doctor.name) {
+                    name = doctor.name;
+                }
+
+                // Add marker to map
+                const marker = L.marker([doctor.lat, doctor.lon])
+                    .addTo(this.map)
+                    .bindPopup(this.createPopupContent({ display_name: doctor.display_name || name, lat: doctor.lat, lon: doctor.lon }, distanceKm));
+
+                this.markers.push(marker);
+
+                // Add to list
+                const doctorCard = document.createElement('div');
+                doctorCard.className = 'doctor-card';
+                doctorCard.innerHTML = `
+                    <h4>${name}</h4>
+                    <p>${address}</p>
+                    <p class="distance">${distanceKm} km away</p>
+                `;
+
+                doctorCard.addEventListener('click', () => {
+                    this.map.setView([doctor.lat, doctor.lon], 16);
+                    marker.openPopup();
+                });
+
+                doctorsList.appendChild(doctorCard);
+            } catch (error) {
+                console.error('Error displaying doctor:', error, doctor);
+            }
+        });
+
+        // Fit map to show all markers
+        if (this.markers.length > 0) {
+            const group = new L.featureGroup(this.markers);
+            this.map.fitBounds(group.getBounds().pad(0.1));
+        }
+    }
+
+    createPopupContent(doctor, distance) {
+        const name = doctor.display_name || doctor.name;
+        const address = doctor.display_name ? doctor.display_name.split(',').slice(1, 4).join(', ') : 'Address not available';
+        
+        return `
+            <div style="min-width: 250px;">
+                <h5 style="margin: 0 0 12px 0; color: var(--primary-color); font-size: 1.1rem;">${name}</h5>
+                <p style="margin: 0 0 8px 0; font-size: 0.95rem; line-height: 1.4;">${address}</p>
+                <p style="margin: 0; color: var(--secondary-color); font-weight: 600; font-size: 1rem;">${distance} km away</p>
+            </div>
+        `;
+    }
+
+    clearMarkers() {
+        this.markers.forEach(marker => marker.remove());
+        this.markers = [];
+    }
+
+    showStatus(message, type) {
+        const statusElement = document.getElementById('location-status');
+        statusElement.textContent = message;
+        statusElement.className = `status-message ${type}`;
+    }
+
+    async testSearch() {
+        console.log('🧪 Test search initiated...');
+        
+        // Use a sample location in India (Bengaluru) for testing
+        this.userLocation = {
+            lat: 12.9716,
+            lng: 77.5946
+        };
+        
+        this.showStatus('Testing search with sample location (Bengaluru)...', 'info');
+        
+        // Initialize map with test location
+        this.initializeMap();
+        
+        // Test the search
+        try {
+            const doctors = await this.searchNearbyPlaces();
+            this.displayDoctors(doctors);
+            this.showStatus(`Test search completed. Found ${doctors.length} locations.`, 'success');
+        } catch (error) {
+            console.error('Test search error:', error);
+            this.showStatus('Test search failed. Check console for details.', 'error');
+        }
+    }
+}
+
+// Initialize when DOM is ready
+document.addEventListener('DOMContentLoaded', function() {
+    console.log('🚀 DOM loaded, initializing DoctorFinder...');
+    
+    // Check if required elements exist
+    const mapElement = document.getElementById('doctors-map');
+    const locationBtn = document.getElementById('use-current-location');
+    const testBtn = document.getElementById('test-search-btn');
+    
+    console.log('📍 Map element:', mapElement);
+    console.log('📍 Location button:', locationBtn);
+    console.log('🧪 Test button:', testBtn);
+    
+    // Check if Leaflet is loaded
+    if (typeof L === 'undefined') {
+        console.error('❌ Leaflet not loaded!');
+        document.getElementById('location-status').innerHTML = 
+            '<div style="color: red; padding: 16px; background: #fee; border-radius: 12px; border: 2px solid #dc2626;">Error: Map library not loaded. Please refresh the page.</div>';
+        return;
+    }
+    
+    console.log('✅ Leaflet loaded:', L.version);
+    
+    try {
+        const doctorFinder = new DoctorFinder();
+        console.log('✅ DoctorFinder initialized successfully');
+    } catch (error) {
+        console.error('❌ Error initializing DoctorFinder:', error);
+        document.getElementById('location-status').innerHTML = 
+            `<div style="color: red; padding: 16px; background: #fee; border-radius: 12px; border: 2px solid #dc2626;">Error initializing: ${error.message}</div>`;
+    }
+});
+</script>
+{% endblock %} 

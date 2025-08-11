@@ -1,0 +1,42 @@
+data:
+  raw_path: "data/raw/chest_xray"
+  processed_path: "data/processed"
+  augmented_path: "data/augmented"
+  image_size: [224, 224]
+  batch_size: 32
+  num_workers: 4
+
+training:
+  epochs: 50
+  learning_rate: 0.001
+  weight_decay: 0.0001  # Changed from 1e-4 to avoid string parsing issues
+  patience: 10
+  validation_split: 0.2
+  
+models:
+  resnet50:
+    pretrained: true
+    num_classes: 2
+    dropout: 0.5
+  vgg16:
+    pretrained: true
+    num_classes: 2
+    dropout: 0.5
+  custom:
+    num_classes: 2
+    dropout: 0.3
+
+augmentation:
+  horizontal_flip: 0.5
+  rotation: 15
+  brightness: 0.2
+  contrast: 0.2
+  
+logging:
+  log_dir: "results/logs"
+  save_dir: "models"
+  
+deployment:
+  model_path: "models/best_model.pth"
+  host: "0.0.0.0"
+  port: 5000

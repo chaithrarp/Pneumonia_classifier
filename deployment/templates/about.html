@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+
+{% block title %}About - PneumoDetect{% endblock %}
+
+{% block content %}
+<section class="about-hero">
+    <div class="container">
+        <h1 class="hero-title">About PneumoDetect</h1>
+        <p class="hero-subtitle">
+            AI-powered screening for pneumonia from chest X-ray images to support timely clinical decision‑making.
+        </p>
+    </div>
+</section>
+
+<section class="about-section">
+    <div class="container">
+        <h2>Introduction</h2>
+        <p>
+            PneumoDetect is an AI-assisted web application that analyzes chest X‑ray images to assess the likelihood of pneumonia.
+            It uses deep learning to extract visual patterns correlated with pneumonia and presents an easy‑to‑understand result
+            for clinicians and patients. The goal is to aid screening and triage, not to replace medical expertise.
+        </p>
+
+        <h2>Why Early Detection Matters</h2>
+        <ul>
+            <li>Enables prompt medical intervention and better health outcomes</li>
+            <li>Helps prioritize high‑risk cases for further clinical evaluation</li>
+            <li>Supports resource‑constrained settings with rapid, consistent screening</li>
+        </ul>
+
+        <h2>Technology Stack</h2>
+        <p>
+            The system is built with reliable, production‑ready technologies:
+        </p>
+        <ul>
+            <li>PyTorch and TorchVision for deep learning model development and inference</li>
+            <li>Flask for the backend web framework and API endpoints</li>
+            <li>Python scientific stack: NumPy, Pandas, scikit‑learn</li>
+            <li>Image processing with Pillow/OpenCV</li>
+            <li>Frontend: HTML, CSS, and JavaScript (responsive and accessible)</li>
+            <li>Optional containerization using Docker for portable deployment</li>
+        </ul>
+
+        <h2>Dataset Source</h2>
+        <p>
+            Models are trained and validated using publicly available medical imaging datasets (e.g., the Chest X‑Ray Pneumonia dataset on Kaggle)
+            and similar peer‑reviewed resources. Data is used strictly for research and development in accordance with their licenses.
+        </p>
+
+        <h2>Limitations & Medical Disclaimer</h2>
+        <ul>
+            <li>This tool is intended for screening support and education only.</li>
+            <li>It is not a substitute for professional medical diagnosis, advice, or treatment.</li>
+            <li>Model predictions may be affected by image quality, acquisition protocols, and clinical context.</li>
+            <li>Always consult qualified healthcare professionals for clinical decisions.</li>
+        </ul>
+
+        <h2>Team & Credits</h2>
+        <p>
+            Led by <strong>chaithra</strong>. This project acknowledges contributions from the open‑source community and
+            the creators/maintainers of the public datasets and libraries used.
+        </p>
+        <ul>
+            <li>Lead: chaithra</li>
+            <li>Contributors: (add names and roles)</li>
+            <li>Advisors/Reviewers: (add names and roles)</li>
+        </ul>
+
+        <h2>Contact</h2>
+        <p>
+            For feedback or collaboration, contact: <strong>+91 9482312973</strong> (chaithra)
+        </p>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+/***** Layout *****/
+.about-hero {
+    padding: 96px 0 56px;
+    background: linear-gradient(135deg, rgba(34, 197, 94, 0.10), rgba(16, 185, 129, 0.08)); /* soft green tint */
+}
+.about-section {
+    padding: 64px 0 96px;
+    background: var(--bg-primary); /* white */
+}
+
+/***** Typography *****/
+.hero-title {
+    font-size: 2.5rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 12px;
+}
+.hero-subtitle {
+    font-size: 1.125rem;
+    color: var(--text-secondary);
+    max-width: 760px;
+}
+.about-section h2 {
+    margin-top: 28px;
+    margin-bottom: 14px;
+    color: var(--text-primary);
+    font-size: 1.5rem;
+    font-weight: 700;
+    padding-left: 12px;
+    border-left: 4px solid var(--secondary-color); /* green accent */
+}
+.about-section p,
+.about-section li {
+    color: var(--text-secondary);
+    line-height: 1.75;
+}
+.about-section ul {
+    margin: 0 0 12px 20px;
+}
+
+/***** Container *****/
+.container {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 20px;
+}
+
+/***** Responsive *****/
+@media (max-width: 768px) {
+    .hero-title { font-size: 2rem; }
+    .hero-subtitle { font-size: 1rem; }
+}
+</style>
+{% endblock %}
+
+{% block extra_js %}
+{% endblock %}
